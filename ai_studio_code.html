@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Resiliencia Económica - Ecuador</title>
+  
+  <!-- Tailwind CSS v4 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #020617; /* Slate-950 */
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      background: #6366f1; /* indigo-500 */
+      border-radius: 9999px;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-full text-slate-100 flex flex-col antialiased">
+
+  <!-- HUD STATUS BAR -->
+  <div class="bg-slate-900 border-b border-slate-800/80 px-4 md:px-8 py-2.5 flex flex-wrap justify-between items-center text-[11px] text-slate-500 font-mono gap-4">
+    <div class="flex items-center gap-3">
+      <span class="flex items-center gap-1.5 text-emerald-400 font-bold">
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        SISTEMA AUTÓNOMO OFFLINE
+      </span>
+      <span class="hidden sm:inline bg-slate-950 px-2 py-0.5 rounded border border-slate-800/60 text-slate-400">
+        EDICIÓN PORTABLE HTML5
+      </span>
+    </div>
+    <div class="flex items-center gap-2 text-slate-400">
+      <span>ACTUALIZADO: 2026-06-09 UTC</span>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="border-b border-slate-900 bg-slate-950 py-6 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/20">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-indigo-400 text-[10px] uppercase font-bold tracking-widest font-mono">
+            Emprendimiento e Infraestructura - GAD ECUADOR
+          </span>
+          <h1 class="text-xl md:text-2xl font-black text-white uppercase tracking-tight">
+            Simulador de Resiliencia Económica <span class="text-indigo-500 opacity-60 font-mono text-sm leading-none font-bold">v3.0 Portable</span>
+          </h1>
+        </div>
+      </div>
+      
+      <div class="flex flex-wrap gap-2 items-center">
+        <button onclick="resetSimulation()" class="bg-slate-900 border border-slate-800 text-[11px] font-mono hover:text-white hover:border-slate-600 transition-colors px-3 py-1.5 rounded-xl cursor-pointer text-slate-400">
+          REINICIAR VARIABLES
+        </button>
+        <div class="bg-slate-900 border border-slate-800 rounded-full px-4 py-1.5 flex items-center gap-4 text-[11px] font-mono text-slate-300 shadow">
+          <div class="flex items-center gap-1">
+            <span class="text-slate-500">VÍAS:</span>
+            <span id="quick-road-badge" class="font-bold text-emerald-400">INTACTA</span>
+          </div>
+          <div class="w-px bg-slate-800 h-3"></div>
+          <div class="flex items-center gap-1">
+            <span class="text-slate-500">STOCK MED:</span>
+            <span id="quick-med-badge" class="font-bold text-emerald-400">100%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-8 flex flex-col gap-6">
+
+    <!-- MAIN TWO COLUMN WORKSPACE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- CONTROLS CONTAINER -->
+      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-5 justify-between">
+        <div>
+          <h3 class="text-xs font-bold tracking-widest text-indigo-300 uppercase mb-3 flex items-center gap-1.5">
+            <span>🧭</span> 1. REGION (GAD) DE ESTUDIO
+          </h3>
+          <p class="text-xs text-slate-400 mb-3">
+            Cada entidad tiene riesgos base de derrumbes u oleajes diferenciados.
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-sierra" onclick="setRegion('sierra')" class="flex flex-col items-start p-3 rounded-xl border text-left transition-all duration-300 hover:scale-[1.01] cursor-pointer">
+              <span class="font-bold text-xs">🏔️ Sierra</span>
+              <span class="text-[9px] font-mono text-slate-400 mt-1 uppercase">Riesgo Base: 45%</span>
+            </button>
+            <button id="btn-costa" onclick="setRegion('costa')" class="flex flex-col items-start p-3 rounded-xl border text-left transition-all duration-300 hover:scale-[1.01] cursor-pointer">
+              <span class="font-bold text-xs">🌊 Costa</span>
+              <span class="text-[9px] font-mono text-slate-400 mt-1 uppercase">Riesgo Base: 75%</span>
+            </button>
+            <button id="btn-amazonia" onclick="setRegion('amazonia')" class="flex flex-col items-start p-3 rounded-xl border text-left transition-all duration-300 hover:scale-[1.01] cursor-pointer">
+              <span class="font-bold text-xs">🌳 Amazonía</span>
+              <span class="text-[9px] font-mono text-slate-400 mt-1 uppercase">Riesgo Base: 55%</span>
+            </button>
+            <button id="btn-galapagos" onclick="setRegion('galapagos')" class="flex flex-col items-start p-3 rounded-xl border text-left transition-all duration-300 hover:scale-[1.01] cursor-pointer">
+              <span class="font-bold text-xs">🏝️ Galápagos</span>
+              <span class="text-[9px] font-mono text-slate-400 mt-1 uppercase">Riesgo Base: 30%</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-850 rounded-xl p-4 text-xs">
+          <h4 id="context-title" class="font-bold text-indigo-400 mb-1">Contexto Local</h4>
+          <p id="context-desc" class="text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <hr class="border-indigo-950/50">
+
+        <!-- Climate intensity -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <h3 class="text-xs font-bold tracking-widest text-indigo-300 uppercase flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+              2. INTENSIDAD CLIMÁTICA (EL NIÑO)
+            </h3>
+            <span id="label-climatic" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-red-950/50 text-red-400 border border-red-900/40">40%</span>
+          </div>
+          <p class="text-[10px] text-slate-400 mb-2">Simula temporales graves e inundaciones provinciales.</p>
+          <input type="range" id="slider-climatic" min="0" max="100" value="40" oninput="updateState('climaticIntensity', this.value)" class="w-full accent-indigo-500 h-1.5 bg-slate-950 rounded-lg appearance-none cursor-pointer">
+        </div>
+
+        <hr class="border-indigo-950/50">
+
+        <!-- Policies -->
+        <div class="flex flex-col gap-4">
+          <h3 class="text-xs font-bold tracking-widest text-indigo-300 uppercase font-mono">🛠️ 3. POLÍTICA DE RESILIENCIA GAD</h3>
+          
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-semibold text-slate-200">Infraestructura Vial (Vías)</span>
+              <span id="label-transport" class="text-xs font-mono text-indigo-400">30%</span>
+            </div>
+            <input type="range" id="slider-transport" min="0" max="100" value="30" oninput="updateState('transportInvestment', this.value)" class="w-full h-1.5 bg-slate-950 accent-indigo-500 rounded-lg appearance-none cursor-pointer">
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-semibold text-slate-200">Pre-equipamiento Médico</span>
+              <span id="label-health" class="text-xs font-mono text-indigo-400">40%</span>
+            </div>
+            <input type="range" id="slider-health" min="0" max="100" value="40" oninput="updateState('healthInvestment', this.value)" class="w-full h-1.5 bg-slate-950 accent-indigo-500 rounded-lg appearance-none cursor-pointer">
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-semibold text-slate-200">Fondo Reservas de Emergencia</span>
+              <span id="label-reserve" class="text-xs font-mono text-indigo-400">25%</span>
+            </div>
+            <input type="range" id="slider-reserve" min="0" max="100" value="25" oninput="updateState('fiscalReserve', this.value)" class="w-full h-1.5 bg-slate-950 accent-indigo-500 rounded-lg appearance-none cursor-pointer">
+          </div>
+        </div>
+      </div>
+
+      <!-- MAP AREA -->
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4 justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+              <span>🚚</span> MAPA DINÁMICO DE LOGÍSTICA DE SUMINISTRO
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Establezca rutas alternas para asegurar la llegada de fármacos desde Guayaquil.</p>
+          </div>
+          <div id="badge-road-status" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase"></div>
+        </div>
+
+        <div class="relative w-full h-[220px] bg-slate-950 border border-slate-800/80 rounded-xl overflow-hidden flex items-center justify-center">
+          <div class="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] opacity-40"></div>
+          
+          <svg class="absolute inset-0 w-full h-full pointer-events-none">
+            <path id="svg-road-path" d="M 100 125 L 250 125 L 380 125" fill="none" stroke="#10b981" stroke-width="4" />
+            
+            <circle id="svg-cargo-dot-1" r="5" fill="#38bdf8">
+              <animateMotion id="anim-cargo-1" dur="2.5s" repeatCount="indefinite" path="M 100 125 L 250 125 L 380 125" />
+            </circle>
+            <circle id="svg-cargo-dot-2" r="4" fill="#34d399">
+              <animateMotion id="anim-cargo-2" dur="3s" begin="1s" repeatCount="indefinite" path="M 100 125 L 250 125 L 380 125" />
+            </circle>
+
+            <g id="svg-hazard-marker" transform="translate(210, 100)" class="hidden">
+              <circle cx="20" cy="20" r="14" fill="#ef4444" fill-opacity="0.25" class="animate-ping" />
+              <path d="M12,8 L28,24 M28,8 L12,24" stroke="#ef4444" stroke-width="2.5" />
+              <text x="20" y="38" class="text-[9px] font-bold font-mono fill-rose-500" text-anchor="middle">CORTE</text>
+            </g>
+          </svg>
+
+          <div class="absolute left-6 bottom-10 flex flex-col items-center">
+            <div class="w-10 h-10 rounded-xl bg-slate-900 border border-indigo-500 flex items-center justify-center text-indigo-400 font-bold text-sm">🚢</div>
+            <span class="text-[10px] text-slate-300 font-bold mt-1">Guayaquil</span>
+          </div>
+
+          <div class="absolute top-[85px] left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+            <div class="bg-slate-900 border border-slate-800 text-[9px] text-slate-400 font-mono px-2 py-1 rounded shadow-xl text-center">
+              <span id="map-road-name" class="block text-[8px] opacity-75">Vía Alóag-Santo Domingo</span>
+              <span id="map-road-health" class="block font-bold text-emerald-400 mt-1">SISTEMA ABIERTO</span>
+            </div>
+          </div>
+
+          <div class="absolute right-6 top-10 flex flex-col items-center">
+            <div id="dest-node-icon" class="w-10 h-10 rounded-xl bg-slate-900 border flex items-center justify-center font-bold text-sm">🏥</div>
+            <span id="dest-node-name" class="text-[10px] text-slate-300 font-bold mt-1">Quito</span>
+          </div>
+        </div>
+
+        <div id="logistics-advice-box" class="p-3.5 border rounded-xl text-xs bg-slate-950">
+          <h4 id="advice-title" class="font-bold flex items-center gap-1 text-slate-200 uppercase font-mono">ANÁLISIS LOGÍSTICO</h4>
+          <p id="advice-text" class="text-slate-300 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FISCAL LEDGER TABLE -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
+      <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-widest">🪙 LIBRO DIARIO DE PREVENCIÓN Y BALANCE DE FISCALÍA GAD</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+        <div class="md:col-span-2 bg-slate-950 border border-slate-850 rounded-xl p-4 font-mono text-[11px] flex flex-col gap-2.5">
+          <div class="flex justify-between border-b border-slate-800 pb-1.5 text-slate-500 uppercase text-[9px] tracking-wider">
+            <span>Concepto / Partida</span>
+            <span>Monto (M USD)</span>
+          </div>
+          <div class="flex justify-between text-slate-300">
+            <span>Presupuesto Operativo Provincial Anual</span>
+            <span id="ledger-budget" class="text-emerald-400 font-bold"></span>
+          </div>
+          <div class="flex justify-between text-slate-400 pb-2 border-b border-slate-800/45">
+            <span class="pl-3">↳ Fondo Reservado de Siniestros</span>
+            <span id="ledger-savings" class="text-sky-400"></span>
+          </div>
+          <div class="flex justify-between text-rose-300 mt-0.5">
+            <span>Pasivos Sanitarios de Emergencia</span>
+            <span id="ledger-health-costs" class="text-rose-400"></span>
+          </div>
+          <div class="flex justify-between text-rose-300 pb-2 border-b border-slate-800/45">
+            <span>Reconstrucción Integral de Vías y Aluviones</span>
+            <span id="ledger-road-costs" class="text-rose-400"></span>
+          </div>
+          <div class="flex justify-between text-slate-500 text-[10px]">
+            <span>TOTAL COSTOS DE EMERGENCIA</span>
+            <span id="ledger-total-costs" class="text-slate-200"></span>
+          </div>
+          <div class="flex justify-between text-sky-300">
+            <span>Asignación del Fondo Amortiguante</span>
+            <span id="ledger-withdraw" class="text-sky-400 font-bold"></span>
+          </div>
+          <div class="flex justify-between border-t border-slate-800 pt-2 text-[13px]">
+            <span class="font-sans font-bold text-white">Déficit Financiero Net</span>
+            <span id="ledger-deficit" class="font-bold"></span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <div id="fiscal-stamp-card" class="border rounded-xl p-4 flex flex-col items-center justify-center text-center gap-2">
+            <span class="text-[9px] text-slate-500 font-mono tracking-widest block uppercase">STAMP DE FISCALÍA GAD</span>
+            <h4 id="fiscal-stamp-title" class="text-xs font-bold font-mono tracking-tight">SOLVENCIA ESTABLE</h4>
+            <p id="fiscal-stamp-text" class="text-[10px] text-slate-300 leading-normal"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRAPH & INTEGRATED MATRIX -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4 justify-between">
+        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-widest">📊 MATRIZ DE RESPUESTA INTEGRADA</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-950 rounded-xl p-3">
+            <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block">Riesgo Climático Físico</span>
+            <span id="ind-clima" class="text-xl font-black font-mono text-cyan-400">0%</span>
+          </div>
+          <div class="bg-slate-950 rounded-xl p-3">
+            <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block">Disponibilidad Médica</span>
+            <span id="ind-meds" class="text-xl font-black font-mono text-emerald-400">0%</span>
+          </div>
+          <div class="bg-slate-950 rounded-xl p-3">
+            <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block">Pérdidas Productivas</span>
+            <span id="ind-losses" class="text-xl font-black font-mono text-slate-100">$0M</span>
+          </div>
+          <div class="bg-slate-950 rounded-xl p-3">
+            <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest block">Probabilidad Default GAD</span>
+            <span id="ind-default" class="text-xl font-black font-mono text-emerald-400">0%</span>
+          </div>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-850 text-[11px] leading-relaxed">
+          <span>💡 Advice:</span> <span id="smart-advisor-text" class="text-slate-300"></span>
+        </div>
+      </div>
+
+      <!-- DYNAMIC GRAPH -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
+        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-widest">❤️ CURVA: RIESGO FÍSICO VS FINANCIERO</h3>
+        <div class="bg-slate-950 p-2 border border-slate-850 rounded-xl flex items-center justify-center relative">
+          <svg viewBox="0 0 450 180" class="w-full h-auto text-slate-300">
+            <line x1="40" y1="20" x2="435" y2="20" stroke="#10172a" />
+            <line x1="40" y1="97.5" x2="435" y2="97.5" stroke="#10172a" />
+            <line x1="40" y1="155" x2="435" y2="155" stroke="#1e293b" />
+            <path id="chart-phys-path" fill="none" stroke="#06b6d4" stroke-width="2.5" />
+            <path id="chart-fin-path" fill="none" stroke="#ef4444" stroke-width="2.5" />
+            <line id="chart-cursor-line" x1="40" y1="20" x2="40" y2="155" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,3" />
+            <circle id="chart-phys-dot" cx="40" cy="155" r="4.5" fill="#06b6d4" stroke="#020617" stroke-width="1.5" />
+            <circle id="chart-fin-dot" cx="40" cy="155" r="4.5" fill="#ef4444" stroke="#020617" stroke-width="1.5" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Configuración Base de las Regiones
+    const REGIONS_DATA = {
+      sierra: {
+        name: "Sierra (Callejón Interandino)",
+        capital: "Quito",
+        description: "Zona central montañosa caracterizada por laderas de alta pendiente. Deslizamientos cortan vías y aíslan centros de salud de la provincia.",
+        baseClimaticRisk: 45,
+        baseBudget: 240,
+        supplyPathName: "Vía de Integración Alóag-Santo Domingo"
+      },
+      costa: {
+        name: "Costa (Litoral Pacífico)",
+        capital: "Guayaquil",
+        description: "Planicies aluviales vulnerables a inundaciones severas fluviales que inhabilitan tramos y causan estragos fiscales inmediatos.",
+        baseClimaticRisk: 75,
+        baseBudget: 310,
+        supplyPathName: "Eje Vial Troncal de la Costa"
+      },
+      amazonia: {
+        name: "Amazonía (Región Oriental)",
+        capital: "El Coca",
+        description: "Región selvática de intensa sismicidad y erosiones fluviales regresivas destructivas para autopistas de logística nacional.",
+        baseClimaticRisk: 55,
+        baseBudget: 150,
+        supplyPathName: "Vía Troncal Amazónica"
+      },
+      galapagos: {
+        name: "Galápagos (Región Insular)",
+        capital: "Puerto Baquerizo Moreno",
+        description: "Dependencia portuaria extrema respecto a Guayaquil. Oleajes severos paralizan carga médica y encarecen vuelos emergentes.",
+        baseClimaticRisk: 30,
+        baseBudget: 90,
+        supplyPathName: "Ruta de Carga Marítima Guayaquil-Galápagos"
+      }
+    };
+
+    let state = {
+      selectedRegion: "sierra",
+      climaticIntensity: 40,
+      transportInvestment: 30,
+      healthInvestment: 40,
+      fiscalReserve: 25
+    };
+
+    function calculateSimulation(simState) {
+      const region = REGIONS_DATA[simState.selectedRegion];
+      const rawClimatic = region.baseClimaticRisk + (100 - region.baseClimaticRisk) * (simState.climaticIntensity / 100);
+      const totalClimaticRisk = Math.min(100, Math.round(rawClimatic));
+      const roadVulnerability = totalClimaticRisk * (1 - simState.transportInvestment / 100);
+      
+      let roadStatus = "intacta";
+      if (roadVulnerability >= 55) roadStatus = "colapsada";
+      else if (roadVulnerability >= 22) roadStatus = "vulnerable";
+
+      let logFlow = roadStatus === "colapsada" ? 0.25 : (roadStatus === "vulnerable" ? 0.70 : 1.0);
+      const healthPrepCapacity = 35 + 65 * (simState.healthInvestment / 100);
+      const medAvailability = Math.min(100, Math.max(10, Math.round(healthPrepCapacity * logFlow)));
+
+      const GADBudget = region.baseBudget;
+      const emergencyCosts = GADBudget * 0.12 * (totalClimaticRisk / 100) * (1 - (simState.healthInvestment * 0.3) / 100);
+      const reconstructionCosts = GADBudget * 0.26 * (totalClimaticRisk / 100) * (1 - (simState.transportInvestment * 0.5) / 100);
+      const totalEmergencyCosts = emergencyCosts + reconstructionCosts;
+
+      const currentReserveAmount = (GADBudget * 0.12) * (simState.fiscalReserve / 100);
+      const reserveDeduction = Math.min(totalEmergencyCosts, currentReserveAmount);
+      const deficit = Math.max(0, totalEmergencyCosts - reserveDeduction);
+      const fiscalDefaultRisk = Math.min(100, Math.round((deficit / (GADBudget * 0.15)) * 100));
+
+      const losses = GADBudget * 0.45 * (totalClimaticRisk / 100) * (1 - (simState.transportInvestment * 0.45 + simState.fiscalReserve * 0.15) / 100);
+
+      return {
+        totalClimaticRisk, roadStatus, medAvailability, deficit, fiscalDefaultRisk, losses,
+        calculatedCosts: { emergencyCosts, reconstructionCosts, reserveDeduction, deficit }
+      };
+    }
+
+    function applyView() {
+      const region = REGIONS_DATA[state.selectedRegion];
+      const res = calculateSimulation(state);
+
+      ["sierra", "costa", "amazonia", "galapagos"].forEach(id => {
+        const btn = document.getElementById("btn-" + id);
+        btn.className = id === state.selectedRegion 
+          ? "flex flex-col items-start p-3 rounded-xl border text-left transition-all duration-300 border-indigo-500 bg-indigo-950/40 text-white"
+          : "flex flex-col items-start p-3 rounded-xl border text-left transition-all duration-300 border-slate-800 bg-slate-900/40 text-slate-300";
+      });
+
+      document.getElementById("label-climatic").innerText = state.climaticIntensity + "%";
+      document.getElementById("label-transport").innerText = state.transportInvestment + "%";
+      document.getElementById("label-health").innerText = state.healthInvestment + "%";
+      document.getElementById("label-reserve").innerText = state.fiscalReserve + "%";
+
+      document.getElementById("context-title").innerText = "Contexto Local: " + region.name;
+      document.getElementById("context-desc").innerText = region.description;
+
+      document.getElementById("quick-road-badge").innerText = res.roadStatus.toUpperCase();
+      document.getElementById("quick-med-badge").innerText = res.medAvailability + "%";
+
+      // Map SVG adjustments
+      const pathLine = document.getElementById("svg-road-path");
+      const hazardMarker = document.getElementById("svg-hazard-marker");
+      const mapRoadHealth = document.getElementById("map-road-health");
+
+      document.getElementById("map-road-name").innerText = region.supplyPathName;
+      document.getElementById("dest-node-name").innerText = region.capital;
+
+      if (res.roadStatus === "intacta") {
+        pathLine.setAttribute("stroke", "#10b981");
+        mapRoadHealth.innerText = "SISTEMA ABIERTO";
+        hazardMarker.classList.add("hidden");
+      } else if (res.roadStatus === "vulnerable") {
+        pathLine.setAttribute("stroke", "#f59e0b");
+        mapRoadHealth.innerText = "FLUJO COMPROMETIDO";
+        hazardMarker.classList.remove("hidden");
+      } else {
+        pathLine.setAttribute("stroke", "#f43f5e");
+        mapRoadHealth.innerText = "VÍA BLOQUEADA";
+        hazardMarker.classList.remove("hidden");
+      }
+
+      // Ledger assignments
+      document.getElementById("ledger-budget").innerText = "$" + region.baseBudget.toFixed(1) + "M";
+      document.getElementById("ledger-savings").innerText = "$" + ((region.baseBudget * 0.12) * (state.fiscalReserve / 100)).toFixed(1) + "M";
+      document.getElementById("ledger-health-costs").innerText = "-$" + res.calculatedCosts.emergencyCosts.toFixed(1) + "M";
+      document.getElementById("ledger-road-costs").innerText = "-$" + res.calculatedCosts.reconstructionCosts.toFixed(1) + "M";
+      document.getElementById("ledger-total-costs").innerText = "-$" + (res.calculatedCosts.emergencyCosts + res.calculatedCosts.reconstructionCosts).toFixed(1) + "M";
+      document.getElementById("ledger-withdraw").innerText = "+$" + res.calculatedCosts.reserveDeduction.toFixed(1) + "M";
+      document.getElementById("ledger-deficit").innerText = "$" + res.calculatedCosts.deficit.toFixed(1) + "M";
+
+      // Stamp and Indicators
+      document.getElementById("ind-clima").innerText = res.totalClimaticRisk + "%";
+      document.getElementById("ind-meds").innerText = res.medAvailability + "%";
+      document.getElementById("ind-losses").innerText = "$" + res.losses.toFixed(1) + "M";
+      document.getElementById("ind-default").innerText = res.fiscalDefaultRisk + "%";
+
+      const stampCard = document.getElementById("fiscal-stamp-card");
+      const stampTitle = document.getElementById("fiscal-stamp-title");
+      const stampText = document.getElementById("fiscal-stamp-text");
+
+      if (res.fiscalDefaultRisk >= 60) {
+        stampCard.className = "border rounded-xl p-4 text-center border-rose-500 bg-rose-950/20";
+        stampTitle.innerText = "DEFAULT FINANCIERO CRÍTICO";
+        stampText.innerText = "El presupuesto GAD no puede amortiguar la crisis. Alta morosidad y suspensión de obras públicas ordinarias.";
+      } else {
+        stampCard.className = "border rounded-xl p-4 text-center border-emerald-500 bg-emerald-950/20";
+        stampTitle.innerText = "SOLVENCIA ESTABLE";
+        stampText.innerText = "Fondo de contingencia suficiente para mitigar pasivos inmediatos de infraestructura.";
+      }
+
+      plotSVGGraph(res.totalClimaticRisk, res.fiscalDefaultRisk);
+    }
+
+    function plotSVGGraph(activePhys, activeFin) {
+      const width = 450, height = 180, pl = 40, pr = 15, pt = 20, pb = 25;
+      const chartWidth = width - pl - pr, chartHeight = height - pt - pb;
+
+      const getCoords = (valX, valY) => {
+        return {
+          px: pl + (valX / 100) * chartWidth,
+          py: pt + chartHeight - (valY / 100) * chartHeight
+        };
+      };
+
+      let physPathStr = "", finPathStr = "";
+      for (let i = 0; i <= 10; i++) {
+        const tempIntensity = i * 10;
+        const tempRes = calculateSimulation({ ...state, climaticIntensity: tempIntensity });
+        const cpPhys = getCoords(tempIntensity, tempRes.totalClimaticRisk);
+        const cpFin = getCoords(tempIntensity, tempRes.fiscalDefaultRisk);
+
+        if (i === 0) {
+          physPathStr = `M ${cpPhys.px} ${cpPhys.py}`;
+          finPathStr = `M ${cpFin.px} ${cpFin.py}`;
+        } else {
+          physPathStr += ` L ${cpPhys.px} ${cpPhys.py}`;
+          finPathStr += ` L ${cpFin.px} ${cpFin.py}`;
+        }
+      }
+
+      document.getElementById("chart-phys-path").setAttribute("d", physPathStr);
+      document.getElementById("chart-fin-path").setAttribute("d", finPathStr);
+
+      const activeCoordsPhys = getCoords(state.climaticIntensity, activePhys);
+      const activeCoordsFin = getCoords(state.climaticIntensity, activeFin);
+
+      document.getElementById("chart-cursor-line").setAttribute("x1", activeCoordsPhys.px);
+      document.getElementById("chart-cursor-line").setAttribute("x2", activeCoordsPhys.px);
+
+      document.getElementById("chart-phys-dot").setAttribute("cx", activeCoordsPhys.px);
+      document.getElementById("chart-phys-dot").setAttribute("cy", activeCoordsPhys.py);
+
+      document.getElementById("chart-fin-dot").setAttribute("cx", activeCoordsFin.px);
+      document.getElementById("chart-fin-dot").setAttribute("cy", activeCoordsFin.py);
+    }
+
+    function updateState(key, val) {
+      state[key] = parseInt(val);
+      applyView();
+    }
+
+    function setRegion(id) {
+      state.selectedRegion = id;
+      applyView();
+    }
+
+    function resetSimulation() {
+      state = {
+        selectedRegion: "sierra",
+        climaticIntensity: 40,
+        transportInvestment: 30,
+        healthInvestment: 40,
+        fiscalReserve: 25
+      };
+      applyView();
+    }
+
+    applyView();
+  </script>
+</body>
+</html>
